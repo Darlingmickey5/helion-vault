@@ -1,0 +1,304 @@
+﻿.hv-terminal {
+  min-height: 100vh;
+  background: #070c16;
+  color: #e7edf7;
+  padding: 24px;
+  font-family: Arial, sans-serif;
+}
+
+.hv-terminal * {
+  box-sizing: border-box;
+}
+
+.hv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.hv-header h1 {
+  font-size: clamp(25px, 3vw, 38px);
+  margin: 6px 0;
+  letter-spacing: -1.3px;
+}
+
+.hv-header p,
+.hv-muted,
+.hv-note {
+  color: #95a5bd;
+}
+
+.hv-eyebrow {
+  color: #67d9d0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.hv-status {
+  background: #102d30;
+  border: 1px solid #20504e;
+  color: #72e2ce;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.hv-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+
+.hv-panel {
+  background: #0e1727;
+  border: 1px solid #223047;
+  border-radius: 16px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.hv-panel h2 {
+  font-size: 17px;
+  margin: 0 0 16px;
+}
+
+.hv-terminal button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.hv-watch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  padding: 13px 10px;
+  background: transparent;
+  color: #e7edf7;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  margin-bottom: 5px;
+}
+
+.hv-watch span {
+  font-size: 13px;
+  color: #a4b4ca;
+}
+
+.hv-watch.active,
+.hv-intervals button.active {
+  background: #142c3d;
+  border-color: #276473;
+  color: #75e1d8;
+}
+
+.hv-market-head,
+.hv-detail,
+.hv-event {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.hv-market-head h2 {
+  margin-bottom: 5px;
+}
+
+.hv-price {
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hv-intervals {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 18px 0 12px;
+}
+
+.hv-intervals button {
+  background: #121e30;
+  color: #aabbd1;
+  border: 1px solid #26364d;
+  border-radius: 7px;
+  padding: 7px 10px;
+}
+
+.hv-chart {
+  width: 100%;
+  height: 380px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.hv-market-stats {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.hv-market-stats small,
+.hv-event small {
+  display: block;
+  color: #95a5bd;
+  margin-bottom: 4px;
+}
+
+.hv-vault h2 {
+  margin-top: 9px;
+}
+
+.hv-rate {
+  background: linear-gradient(135deg, #10343c, #13283c);
+  border: 1px solid #23515b;
+  padding: 18px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.hv-rate strong {
+  display: block;
+  font-size: 38px;
+  color: #71e3cf;
+}
+
+.hv-rate span,
+.hv-detail,
+.hv-note {
+  font-size: 13px;
+}
+
+.hv-detail {
+  padding: 9px 0;
+  color: #a8b7cc;
+}
+
+.hv-detail b {
+  color: #e7edf7;
+  text-align: right;
+}
+
+.hv-panel hr {
+  border: 0;
+  border-top: 1px solid #26364d;
+  margin: 14px 0;
+}
+
+.hv-primary,
+.hv-secondary {
+  width: 100%;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+.hv-primary {
+  background: #39cdb4;
+  color: #06261f;
+  border: 0;
+}
+
+.hv-secondary {
+  background: transparent;
+  color: #8ce7d9;
+  border: 1px solid #2c666a;
+}
+
+.hv-terminal button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.hv-note {
+  line-height: 1.55;
+}
+
+.hv-intelligence {
+  grid-column: 1 / 3;
+}
+
+.hv-events {
+  grid-column: 3;
+}
+
+.hv-event {
+  padding: 12px 0;
+  border-bottom: 1px solid #223047;
+  font-size: 13px;
+}
+
+.hv-event small,
+.hv-event time {
+  color: #95a5bd;
+  font-size: 11px;
+}
+
+@media (max-width: 1150px) {
+  .hv-layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .hv-watchlist {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hv-watchlist h2 {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+
+  .hv-watch {
+    flex: 1;
+    width: auto;
+  }
+
+  .hv-intelligence {
+    grid-column: 1;
+  }
+
+  .hv-events {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 760px) {
+  .hv-terminal {
+    padding: 12px;
+  }
+
+  .hv-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hv-watchlist,
+  .hv-intelligence,
+  .hv-events {
+    grid-column: 1;
+  }
+
+  .hv-panel {
+    padding: 14px;
+  }
+
+  .hv-header {
+    align-items: flex-start;
+  }
+
+  .hv-watch {
+    min-width: 40%;
+  }
+}

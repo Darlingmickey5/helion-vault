@@ -1,0 +1,228 @@
+.terminal {
+  min-height: 100vh;
+  background: #080e19;
+  color: #e6edf7;
+  padding: 24px;
+  font-family: Arial, sans-serif;
+}
+
+.terminal * {
+  box-sizing: border-box;
+}
+
+.terminal-header,
+.terminal-market,
+.chart-toolbar,
+.side-buttons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.terminal-header,
+.chart-toolbar {
+  justify-content: space-between;
+}
+
+.terminal-header {
+  margin-bottom: 24px;
+}
+
+.terminal h1,
+.terminal h2,
+.terminal h3 {
+  margin: 0;
+}
+
+.terminal h1 {
+  font-size: 28px;
+}
+
+.terminal h2 {
+  font-size: 26px;
+}
+
+.terminal-eyebrow {
+  color: #8ea5c5;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.paper-badge {
+  border: 1px solid #334765;
+  color: #a6bde0;
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 12px;
+}
+
+.terminal-market,
+.chart-panel,
+.order-panel,
+.history-panel {
+  background: #0b1220;
+  border: 1px solid #223047;
+  border-radius: 12px;
+}
+
+.terminal-market {
+  padding: 18px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.terminal small,
+.terminal label,
+.muted {
+  color: #91a3bd;
+  font-size: 13px;
+}
+
+.terminal small,
+.terminal label {
+  display: block;
+  margin-bottom: 7px;
+}
+
+.terminal-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+}
+
+.chart-panel {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.chart-toolbar {
+  padding: 14px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #223047;
+}
+
+.market-chart {
+  width: 100%;
+  height: 430px;
+}
+
+.timeframes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.terminal button,
+.terminal select,
+.terminal input {
+  color: #e6edf7;
+  background: #142035;
+  border: 1px solid #2b3c55;
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+
+.terminal button {
+  cursor: pointer;
+}
+
+.terminal button.selected {
+  background: #263b5b;
+  border-color: #5878a5;
+}
+
+.order-panel,
+.history-panel {
+  padding: 18px;
+}
+
+.order-panel h3 {
+  margin-bottom: 16px;
+}
+
+.side-buttons {
+  gap: 8px;
+}
+
+.side-buttons button {
+  flex: 1;
+}
+
+.terminal .buy.active,
+.terminal .execute.buy {
+  background: #16a875;
+  border-color: #16a875;
+  color: white;
+}
+
+.terminal .sell.active,
+.terminal .execute.sell {
+  background: #d53e4a;
+  border-color: #d53e4a;
+  color: white;
+}
+
+.order-info {
+  margin: 20px 0;
+}
+
+.terminal input,
+.terminal .execute {
+  width: 100%;
+}
+
+.terminal .execute {
+  font-weight: bold;
+  padding: 13px;
+}
+
+.terminal button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.positive {
+  color: #16c784;
+}
+
+.negative {
+  color: #ea3943;
+}
+
+.history-panel {
+  margin-top: 16px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.terminal table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.terminal th,
+.terminal td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #223047;
+}
+
+@media (max-width: 850px) {
+  .terminal-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .terminal {
+    padding: 12px;
+  }
+
+  .market-chart {
+    height: 350px;
+  }
+}

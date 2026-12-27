@@ -1,0 +1,260 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  INVESTOR
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum InvestmentStatus {
+  PENDING
+  ACTIVE
+  MATURED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CRYPTO
+  BANK_TRANSFER
+  CARD
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMING
+  CONFIRMED
+  REJECTED
+  FAILED
+}
+
+enum WithdrawalStatus {
+  REQUESTED
+  UNDER_REVIEW
+  APPROVED
+  PROCESSING
+  PAID
+  REJECTED
+  CANCELLED
+}
+
+enum LedgerDirection {
+  CREDIT
+  DEBIT
+}
+
+enum LedgerTransactionType {
+  DEPOSIT
+  INVESTMENT_FUNDING
+  REALIZED_RETURN
+  REWARD_CLAIM
+  WITHDRAWAL
+  REVERSAL
+}
+
+enum RewardStatus {
+  PENDING
+  AVAILABLE
+  CLAIMED
+  VOIDED
+}
+
+model User {
+  id              String     @id @default(uuid())
+  fullName        String?
+  email           String     @unique
+  passwordHash    String
+  role            UserRole   @default(INVESTOR)
+  status          UserStatus @default(PENDING)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  investments        Investment[]
+  deposits           Deposit[]
+  withdrawals        Withdrawal[]
+  ledgerTransactions LedgerTransaction[]
+  rewardAccruals     RewardAccrual[]
+  rewardClaims       RewardClaim[]
+}
+
+model InvestmentPlan {
+  id                 String   @id @default(uuid())
+  name               String
+  slug               String   @unique
+  description        String?
+  lockDays           Int      @default(7)
+  claimIntervalHours Int      @default(24)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  investments Investment[]
+}
+
+model Investment {
+  id              String           @id @default(uuid())
+  userId          String
+  planId          String
+  assetCode       String
+  principalAmount Decimal          @db.Decimal(36, 18)
+  status          InvestmentStatus @default(PENDING)
+  startedAt       DateTime?
+  unlockAt        DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id])
+  plan            InvestmentPlan   @relation(fields: [planId], references: [id])
+  rewardAccruals  RewardAccrual[]
+  realizedReturns RealizedReturn[]
+
+  @@index([userId, status])
+  @@index([unlockAt])
+}
+
+model Deposit {
+  id                String        @id @default(uuid())
+  userId            String
+  assetCode         String
+  amount            Decimal       @db.Decimal(36, 18)
+  paymentMethod     PaymentMethod
+  status            PaymentStatus @default(PENDING)
+  network           String?
+  transactionHash   String?       @unique
+  senderAddress     String?
+  receivingAddress  String?
+  externalReference String?       @unique
+  confirmedAt       DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+}
+
+model Withdrawal {
+  id              String           @id @default(uuid())
+  userId          String
+  assetCode       String
+  amount          Decimal          @db.Decimal(36, 18)
+  paymentMethod   PaymentMethod
+  network         String?
+  destination     String
+  status          WithdrawalStatus @default(REQUESTED)
+  adminNote       String?
+  requestedAt     DateTime         @default(now())
+  processedAt     DateTime?
+  transactionHash String?          @unique
+  updatedAt       DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+}
+
+model LedgerTransaction {
+  id             String                @id @default(uuid())
+  userId         String
+  type           LedgerTransactionType
+  reference      String?
+  idempotencyKey String                @unique
+  description    String?
+  createdAt      DateTime              @default(now())
+
+  user    User          @relation(fields: [userId], references: [id])
+  entries LedgerEntry[]
+
+  @@index([userId, createdAt])
+}
+
+model LedgerEntry {
+  id            String          @id @default(uuid())
+  transactionId String
+  assetCode     String
+  direction     LedgerDirection
+  amount        Decimal         @db.Decimal(36, 18)
+  createdAt     DateTime        @default(now())
+
+  transaction LedgerTransaction @relation(fields: [transactionId], references: [id])
+
+  @@index([transactionId])
+}
+
+model RealizedReturn {
+  id              String    @id @default(uuid())
+  investmentId    String
+  assetCode       String
+  amount          Decimal   @db.Decimal(36, 18)
+  source          String
+  externalTradeId String?   @unique
+  realizedAt      DateTime
+  verifiedAt      DateTime?
+  createdAt       DateTime  @default(now())
+
+  investment Investment      @relation(fields: [investmentId], references: [id])
+  rewards    RewardAccrual[]
+}
+
+model RewardAccrual {
+  id               String       @id @default(uuid())
+  userId           String
+  investmentId     String
+  realizedReturnId String?
+  assetCode        String
+  amount           Decimal      @db.Decimal(36, 18)
+  status           RewardStatus @default(PENDING)
+  periodStart      DateTime
+  periodEnd        DateTime
+  availableAt      DateTime?
+  claimedAt        DateTime?
+  createdAt        DateTime     @default(now())
+
+  user           User            @relation(fields: [userId], references: [id])
+  investment     Investment      @relation(fields: [investmentId], references: [id])
+  realizedReturn RealizedReturn? @relation(fields: [realizedReturnId], references: [id])
+  claims         RewardClaim[]
+
+  @@index([userId, status])
+  @@index([investmentId, periodStart])
+}
+
+model RewardClaim {
+  id          String       @id @default(uuid())
+  userId      String
+  assetCode   String
+  amount      Decimal      @db.Decimal(36, 18)
+  status      RewardStatus @default(PENDING)
+  requestedAt DateTime     @default(now())
+  processedAt DateTime?
+
+  user    User            @relation(fields: [userId], references: [id])
+  rewards RewardAccrual[]
+
+  @@index([userId, requestedAt])
+}
+
+model StrategySnapshot {
+  id            String   @id @default(uuid())
+  strategyName  String
+  symbol        String
+  price         Decimal  @db.Decimal(36, 18)
+  changePercent Decimal? @db.Decimal(18, 8)
+  source        String
+  observedAt    DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([symbol, observedAt])
+}
