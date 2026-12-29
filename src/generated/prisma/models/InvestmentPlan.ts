@@ -455,18 +455,6 @@ export type InvestmentPlanScalarRelationFilter = {
   isNot?: Prisma.InvestmentPlanWhereInput
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type InvestmentPlanCreateNestedOneWithoutInvestmentsInput = {
   create?: Prisma.XOR<Prisma.InvestmentPlanCreateWithoutInvestmentsInput, Prisma.InvestmentPlanUncheckedCreateWithoutInvestmentsInput>
   connectOrCreate?: Prisma.InvestmentPlanCreateOrConnectWithoutInvestmentsInput

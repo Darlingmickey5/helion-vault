@@ -52,6 +52,9 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  ReferralCommission: 'ReferralCommission',
+  WhitelistedAddress: 'WhitelistedAddress',
+  AuditLog: 'AuditLog',
   InvestmentPlan: 'InvestmentPlan',
   Investment: 'Investment',
   Deposit: 'Deposit',
@@ -88,11 +91,57 @@ export const UserScalarFieldEnum = {
   role: 'role',
   status: 'status',
   emailVerifiedAt: 'emailVerifiedAt',
+  referralCode: 'referralCode',
+  referredById: 'referredById',
+  twoFactorEnabled: 'twoFactorEnabled',
+  totpSecret: 'totpSecret',
+  backupCodes: 'backupCodes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const ReferralCommissionScalarFieldEnum = {
+  id: 'id',
+  sponsorId: 'sponsorId',
+  sourceUserId: 'sourceUserId',
+  tier: 'tier',
+  sourceType: 'sourceType',
+  baseAmount: 'baseAmount',
+  commissionAmount: 'commissionAmount',
+  rate: 'rate',
+  reference: 'reference',
+  idempotencyKey: 'idempotencyKey',
+  createdAt: 'createdAt'
+} as const
+
+export type ReferralCommissionScalarFieldEnum = (typeof ReferralCommissionScalarFieldEnum)[keyof typeof ReferralCommissionScalarFieldEnum]
+
+
+export const WhitelistedAddressScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  label: 'label',
+  network: 'network',
+  address: 'address',
+  createdAt: 'createdAt'
+} as const
+
+export type WhitelistedAddressScalarFieldEnum = (typeof WhitelistedAddressScalarFieldEnum)[keyof typeof WhitelistedAddressScalarFieldEnum]
+
+
+export const AuditLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  category: 'category',
+  event: 'event',
+  detail: 'detail',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
 export const InvestmentPlanScalarFieldEnum = {

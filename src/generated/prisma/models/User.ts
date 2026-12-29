@@ -32,6 +32,10 @@ export type UserMinAggregateOutputType = {
   role: $Enums.UserRole | null
   status: $Enums.UserStatus | null
   emailVerifiedAt: Date | null
+  referralCode: string | null
+  referredById: string | null
+  twoFactorEnabled: boolean | null
+  totpSecret: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -44,6 +48,10 @@ export type UserMaxAggregateOutputType = {
   role: $Enums.UserRole | null
   status: $Enums.UserStatus | null
   emailVerifiedAt: Date | null
+  referralCode: string | null
+  referredById: string | null
+  twoFactorEnabled: boolean | null
+  totpSecret: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +64,11 @@ export type UserCountAggregateOutputType = {
   role: number
   status: number
   emailVerifiedAt: number
+  referralCode: number
+  referredById: number
+  twoFactorEnabled: number
+  totpSecret: number
+  backupCodes: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -70,6 +83,10 @@ export type UserMinAggregateInputType = {
   role?: true
   status?: true
   emailVerifiedAt?: true
+  referralCode?: true
+  referredById?: true
+  twoFactorEnabled?: true
+  totpSecret?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +99,10 @@ export type UserMaxAggregateInputType = {
   role?: true
   status?: true
   emailVerifiedAt?: true
+  referralCode?: true
+  referredById?: true
+  twoFactorEnabled?: true
+  totpSecret?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -94,6 +115,11 @@ export type UserCountAggregateInputType = {
   role?: true
   status?: true
   emailVerifiedAt?: true
+  referralCode?: true
+  referredById?: true
+  twoFactorEnabled?: true
+  totpSecret?: true
+  backupCodes?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -179,6 +205,11 @@ export type UserGroupByOutputType = {
   role: $Enums.UserRole
   status: $Enums.UserStatus
   emailVerifiedAt: Date | null
+  referralCode: string | null
+  referredById: string | null
+  twoFactorEnabled: boolean
+  totpSecret: string | null
+  backupCodes: string[]
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
@@ -212,14 +243,25 @@ export type UserWhereInput = {
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  referralCode?: Prisma.StringNullableFilter<"User"> | string | null
+  referredById?: Prisma.StringNullableFilter<"User"> | string | null
+  twoFactorEnabled?: Prisma.BoolFilter<"User"> | boolean
+  totpSecret?: Prisma.StringNullableFilter<"User"> | string | null
+  backupCodes?: Prisma.StringNullableListFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  referredBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  referrals?: Prisma.UserListRelationFilter
   investments?: Prisma.InvestmentListRelationFilter
   deposits?: Prisma.DepositListRelationFilter
   withdrawals?: Prisma.WithdrawalListRelationFilter
   ledgerTransactions?: Prisma.LedgerTransactionListRelationFilter
   rewardAccruals?: Prisma.RewardAccrualListRelationFilter
   rewardClaims?: Prisma.RewardClaimListRelationFilter
+  commissionsEarned?: Prisma.ReferralCommissionListRelationFilter
+  commissionsSourced?: Prisma.ReferralCommissionListRelationFilter
+  whitelistedAddresses?: Prisma.WhitelistedAddressListRelationFilter
+  auditLogs?: Prisma.AuditLogListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -230,19 +272,31 @@ export type UserOrderByWithRelationInput = {
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  referralCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  referredById?: Prisma.SortOrderInput | Prisma.SortOrder
+  twoFactorEnabled?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrderInput | Prisma.SortOrder
+  backupCodes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  referredBy?: Prisma.UserOrderByWithRelationInput
+  referrals?: Prisma.UserOrderByRelationAggregateInput
   investments?: Prisma.InvestmentOrderByRelationAggregateInput
   deposits?: Prisma.DepositOrderByRelationAggregateInput
   withdrawals?: Prisma.WithdrawalOrderByRelationAggregateInput
   ledgerTransactions?: Prisma.LedgerTransactionOrderByRelationAggregateInput
   rewardAccruals?: Prisma.RewardAccrualOrderByRelationAggregateInput
   rewardClaims?: Prisma.RewardClaimOrderByRelationAggregateInput
+  commissionsEarned?: Prisma.ReferralCommissionOrderByRelationAggregateInput
+  commissionsSourced?: Prisma.ReferralCommissionOrderByRelationAggregateInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressOrderByRelationAggregateInput
+  auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   email?: string
+  referralCode?: string
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
@@ -251,15 +305,25 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  referredById?: Prisma.StringNullableFilter<"User"> | string | null
+  twoFactorEnabled?: Prisma.BoolFilter<"User"> | boolean
+  totpSecret?: Prisma.StringNullableFilter<"User"> | string | null
+  backupCodes?: Prisma.StringNullableListFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  referredBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  referrals?: Prisma.UserListRelationFilter
   investments?: Prisma.InvestmentListRelationFilter
   deposits?: Prisma.DepositListRelationFilter
   withdrawals?: Prisma.WithdrawalListRelationFilter
   ledgerTransactions?: Prisma.LedgerTransactionListRelationFilter
   rewardAccruals?: Prisma.RewardAccrualListRelationFilter
   rewardClaims?: Prisma.RewardClaimListRelationFilter
-}, "id" | "email">
+  commissionsEarned?: Prisma.ReferralCommissionListRelationFilter
+  commissionsSourced?: Prisma.ReferralCommissionListRelationFilter
+  whitelistedAddresses?: Prisma.WhitelistedAddressListRelationFilter
+  auditLogs?: Prisma.AuditLogListRelationFilter
+}, "id" | "email" | "referralCode">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -269,6 +333,11 @@ export type UserOrderByWithAggregationInput = {
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  referralCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  referredById?: Prisma.SortOrderInput | Prisma.SortOrder
+  twoFactorEnabled?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrderInput | Prisma.SortOrder
+  backupCodes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -287,6 +356,11 @@ export type UserScalarWhereWithAggregatesInput = {
   role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
   emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  referralCode?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  referredById?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  twoFactorEnabled?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  totpSecret?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  backupCodes?: Prisma.StringNullableListFilter<"User">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -299,14 +373,24 @@ export type UserCreateInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -317,14 +401,24 @@ export type UserUncheckedCreateInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -335,14 +429,24 @@ export type UserUpdateInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -353,14 +457,24 @@ export type UserUncheckedUpdateInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -371,6 +485,11 @@ export type UserCreateManyInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -383,6 +502,10 @@ export type UserUpdateManyMutationInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -395,8 +518,36 @@ export type UserUncheckedUpdateManyInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
+}
+
+export type UserListRelationFilter = {
+  every?: Prisma.UserWhereInput
+  some?: Prisma.UserWhereInput
+  none?: Prisma.UserWhereInput
+}
+
+export type UserOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -407,6 +558,11 @@ export type UserCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  referralCode?: Prisma.SortOrder
+  referredById?: Prisma.SortOrder
+  twoFactorEnabled?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrder
+  backupCodes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -419,6 +575,10 @@ export type UserMaxOrderByAggregateInput = {
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  referralCode?: Prisma.SortOrder
+  referredById?: Prisma.SortOrder
+  twoFactorEnabled?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -431,6 +591,10 @@ export type UserMinOrderByAggregateInput = {
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  referralCode?: Prisma.SortOrder
+  referredById?: Prisma.SortOrder
+  twoFactorEnabled?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -438,6 +602,30 @@ export type UserMinOrderByAggregateInput = {
 export type UserScalarRelationFilter = {
   is?: Prisma.UserWhereInput
   isNot?: Prisma.UserWhereInput
+}
+
+export type UserCreatebackupCodesInput = {
+  set: string[]
+}
+
+export type UserCreateNestedOneWithoutReferralsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReferralsInput, Prisma.UserUncheckedCreateWithoutReferralsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReferralsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedManyWithoutReferredByInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReferredByInput, Prisma.UserUncheckedCreateWithoutReferredByInput> | Prisma.UserCreateWithoutReferredByInput[] | Prisma.UserUncheckedCreateWithoutReferredByInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReferredByInput | Prisma.UserCreateOrConnectWithoutReferredByInput[]
+  createMany?: Prisma.UserCreateManyReferredByInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutReferredByInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReferredByInput, Prisma.UserUncheckedCreateWithoutReferredByInput> | Prisma.UserCreateWithoutReferredByInput[] | Prisma.UserUncheckedCreateWithoutReferredByInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReferredByInput | Prisma.UserCreateOrConnectWithoutReferredByInput[]
+  createMany?: Prisma.UserCreateManyReferredByInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -460,8 +648,111 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
+export type UserUpdatebackupCodesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type UserUpdateOneWithoutReferralsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReferralsInput, Prisma.UserUncheckedCreateWithoutReferralsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReferralsInput
+  upsert?: Prisma.UserUpsertWithoutReferralsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReferralsInput, Prisma.UserUpdateWithoutReferralsInput>, Prisma.UserUncheckedUpdateWithoutReferralsInput>
+}
+
+export type UserUpdateManyWithoutReferredByNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReferredByInput, Prisma.UserUncheckedCreateWithoutReferredByInput> | Prisma.UserCreateWithoutReferredByInput[] | Prisma.UserUncheckedCreateWithoutReferredByInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReferredByInput | Prisma.UserCreateOrConnectWithoutReferredByInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutReferredByInput | Prisma.UserUpsertWithWhereUniqueWithoutReferredByInput[]
+  createMany?: Prisma.UserCreateManyReferredByInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutReferredByInput | Prisma.UserUpdateWithWhereUniqueWithoutReferredByInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutReferredByInput | Prisma.UserUpdateManyWithWhereWithoutReferredByInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutReferredByNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReferredByInput, Prisma.UserUncheckedCreateWithoutReferredByInput> | Prisma.UserCreateWithoutReferredByInput[] | Prisma.UserUncheckedCreateWithoutReferredByInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReferredByInput | Prisma.UserCreateOrConnectWithoutReferredByInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutReferredByInput | Prisma.UserUpsertWithWhereUniqueWithoutReferredByInput[]
+  createMany?: Prisma.UserCreateManyReferredByInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutReferredByInput | Prisma.UserUpdateWithWhereUniqueWithoutReferredByInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutReferredByInput | Prisma.UserUpdateManyWithWhereWithoutReferredByInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserCreateNestedOneWithoutCommissionsEarnedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCommissionsEarnedInput, Prisma.UserUncheckedCreateWithoutCommissionsEarnedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCommissionsEarnedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutCommissionsSourcedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCommissionsSourcedInput, Prisma.UserUncheckedCreateWithoutCommissionsSourcedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCommissionsSourcedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCommissionsEarnedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCommissionsEarnedInput, Prisma.UserUncheckedCreateWithoutCommissionsEarnedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCommissionsEarnedInput
+  upsert?: Prisma.UserUpsertWithoutCommissionsEarnedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCommissionsEarnedInput, Prisma.UserUpdateWithoutCommissionsEarnedInput>, Prisma.UserUncheckedUpdateWithoutCommissionsEarnedInput>
+}
+
+export type UserUpdateOneRequiredWithoutCommissionsSourcedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCommissionsSourcedInput, Prisma.UserUncheckedCreateWithoutCommissionsSourcedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCommissionsSourcedInput
+  upsert?: Prisma.UserUpsertWithoutCommissionsSourcedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCommissionsSourcedInput, Prisma.UserUpdateWithoutCommissionsSourcedInput>, Prisma.UserUncheckedUpdateWithoutCommissionsSourcedInput>
+}
+
+export type UserCreateNestedOneWithoutWhitelistedAddressesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWhitelistedAddressesInput, Prisma.UserUncheckedCreateWithoutWhitelistedAddressesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWhitelistedAddressesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutWhitelistedAddressesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWhitelistedAddressesInput, Prisma.UserUncheckedCreateWithoutWhitelistedAddressesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWhitelistedAddressesInput
+  upsert?: Prisma.UserUpsertWithoutWhitelistedAddressesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWhitelistedAddressesInput, Prisma.UserUpdateWithoutWhitelistedAddressesInput>, Prisma.UserUncheckedUpdateWithoutWhitelistedAddressesInput>
+}
+
+export type UserCreateNestedOneWithoutAuditLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAuditLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
+  upsert?: Prisma.UserUpsertWithoutAuditLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
 export type UserCreateNestedOneWithoutInvestmentsInput = {
@@ -548,6 +839,726 @@ export type UserUpdateOneRequiredWithoutRewardClaimsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRewardClaimsInput, Prisma.UserUpdateWithoutRewardClaimsInput>, Prisma.UserUncheckedUpdateWithoutRewardClaimsInput>
 }
 
+export type UserCreateWithoutReferralsInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutReferralsInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutReferralsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReferralsInput, Prisma.UserUncheckedCreateWithoutReferralsInput>
+}
+
+export type UserCreateWithoutReferredByInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutReferredByInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutReferredByInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReferredByInput, Prisma.UserUncheckedCreateWithoutReferredByInput>
+}
+
+export type UserCreateManyReferredByInputEnvelope = {
+  data: Prisma.UserCreateManyReferredByInput | Prisma.UserCreateManyReferredByInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithoutReferralsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReferralsInput, Prisma.UserUncheckedUpdateWithoutReferralsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReferralsInput, Prisma.UserUncheckedCreateWithoutReferralsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReferralsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReferralsInput, Prisma.UserUncheckedUpdateWithoutReferralsInput>
+}
+
+export type UserUpdateWithoutReferralsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReferralsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUpsertWithWhereUniqueWithoutReferredByInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReferredByInput, Prisma.UserUncheckedUpdateWithoutReferredByInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReferredByInput, Prisma.UserUncheckedCreateWithoutReferredByInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutReferredByInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReferredByInput, Prisma.UserUncheckedUpdateWithoutReferredByInput>
+}
+
+export type UserUpdateManyWithWhereWithoutReferredByInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutReferredByInput>
+}
+
+export type UserScalarWhereInput = {
+  AND?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  OR?: Prisma.UserScalarWhereInput[]
+  NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  id?: Prisma.StringFilter<"User"> | string
+  fullName?: Prisma.StringNullableFilter<"User"> | string | null
+  email?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringFilter<"User"> | string
+  role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  referralCode?: Prisma.StringNullableFilter<"User"> | string | null
+  referredById?: Prisma.StringNullableFilter<"User"> | string | null
+  twoFactorEnabled?: Prisma.BoolFilter<"User"> | boolean
+  totpSecret?: Prisma.StringNullableFilter<"User"> | string | null
+  backupCodes?: Prisma.StringNullableListFilter<"User">
+  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+}
+
+export type UserCreateWithoutCommissionsEarnedInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCommissionsEarnedInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCommissionsEarnedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCommissionsEarnedInput, Prisma.UserUncheckedCreateWithoutCommissionsEarnedInput>
+}
+
+export type UserCreateWithoutCommissionsSourcedInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCommissionsSourcedInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCommissionsSourcedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCommissionsSourcedInput, Prisma.UserUncheckedCreateWithoutCommissionsSourcedInput>
+}
+
+export type UserUpsertWithoutCommissionsEarnedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCommissionsEarnedInput, Prisma.UserUncheckedUpdateWithoutCommissionsEarnedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCommissionsEarnedInput, Prisma.UserUncheckedCreateWithoutCommissionsEarnedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCommissionsEarnedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCommissionsEarnedInput, Prisma.UserUncheckedUpdateWithoutCommissionsEarnedInput>
+}
+
+export type UserUpdateWithoutCommissionsEarnedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCommissionsEarnedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUpsertWithoutCommissionsSourcedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCommissionsSourcedInput, Prisma.UserUncheckedUpdateWithoutCommissionsSourcedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCommissionsSourcedInput, Prisma.UserUncheckedCreateWithoutCommissionsSourcedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCommissionsSourcedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCommissionsSourcedInput, Prisma.UserUncheckedUpdateWithoutCommissionsSourcedInput>
+}
+
+export type UserUpdateWithoutCommissionsSourcedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCommissionsSourcedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutWhitelistedAddressesInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutWhitelistedAddressesInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutWhitelistedAddressesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWhitelistedAddressesInput, Prisma.UserUncheckedCreateWithoutWhitelistedAddressesInput>
+}
+
+export type UserUpsertWithoutWhitelistedAddressesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWhitelistedAddressesInput, Prisma.UserUncheckedUpdateWithoutWhitelistedAddressesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWhitelistedAddressesInput, Prisma.UserUncheckedCreateWithoutWhitelistedAddressesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWhitelistedAddressesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWhitelistedAddressesInput, Prisma.UserUncheckedUpdateWithoutWhitelistedAddressesInput>
+}
+
+export type UserUpdateWithoutWhitelistedAddressesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWhitelistedAddressesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAuditLogsInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAuditLogsInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
+  rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAuditLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+}
+
+export type UserUpsertWithoutAuditLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAuditLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
+}
+
+export type UserUpdateWithoutAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutInvestmentsInput = {
   id?: string
   fullName?: string | null
@@ -556,13 +1567,23 @@ export type UserCreateWithoutInvestmentsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
   deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInvestmentsInput = {
@@ -573,13 +1594,23 @@ export type UserUncheckedCreateWithoutInvestmentsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInvestmentsInput = {
@@ -606,13 +1637,23 @@ export type UserUpdateWithoutInvestmentsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
   deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvestmentsInput = {
@@ -623,13 +1664,23 @@ export type UserUncheckedUpdateWithoutInvestmentsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDepositsInput = {
@@ -640,13 +1691,23 @@ export type UserCreateWithoutDepositsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDepositsInput = {
@@ -657,13 +1718,23 @@ export type UserUncheckedCreateWithoutDepositsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDepositsInput = {
@@ -690,13 +1761,23 @@ export type UserUpdateWithoutDepositsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDepositsInput = {
@@ -707,13 +1788,23 @@ export type UserUncheckedUpdateWithoutDepositsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWithdrawalsInput = {
@@ -724,13 +1815,23 @@ export type UserCreateWithoutWithdrawalsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWithdrawalsInput = {
@@ -741,13 +1842,23 @@ export type UserUncheckedCreateWithoutWithdrawalsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWithdrawalsInput = {
@@ -774,13 +1885,23 @@ export type UserUpdateWithoutWithdrawalsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWithdrawalsInput = {
@@ -791,13 +1912,23 @@ export type UserUncheckedUpdateWithoutWithdrawalsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLedgerTransactionsInput = {
@@ -808,13 +1939,23 @@ export type UserCreateWithoutLedgerTransactionsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLedgerTransactionsInput = {
@@ -825,13 +1966,23 @@ export type UserUncheckedCreateWithoutLedgerTransactionsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLedgerTransactionsInput = {
@@ -858,13 +2009,23 @@ export type UserUpdateWithoutLedgerTransactionsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLedgerTransactionsInput = {
@@ -875,13 +2036,23 @@ export type UserUncheckedUpdateWithoutLedgerTransactionsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRewardAccrualsInput = {
@@ -892,13 +2063,23 @@ export type UserCreateWithoutRewardAccrualsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRewardAccrualsInput = {
@@ -909,13 +2090,23 @@ export type UserUncheckedCreateWithoutRewardAccrualsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
   rewardClaims?: Prisma.RewardClaimUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRewardAccrualsInput = {
@@ -942,13 +2133,23 @@ export type UserUpdateWithoutRewardAccrualsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRewardAccrualsInput = {
@@ -959,13 +2160,23 @@ export type UserUncheckedUpdateWithoutRewardAccrualsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
   rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRewardClaimsInput = {
@@ -976,13 +2187,23 @@ export type UserCreateWithoutRewardClaimsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   deposits?: Prisma.DepositCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRewardClaimsInput = {
@@ -993,13 +2214,23 @@ export type UserUncheckedCreateWithoutRewardClaimsInput = {
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  referredById?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   deposits?: Prisma.DepositUncheckedCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedCreateNestedManyWithoutUserInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedCreateNestedManyWithoutUserInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSponsorInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedCreateNestedManyWithoutSourceUserInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRewardClaimsInput = {
@@ -1026,13 +2257,23 @@ export type UserUpdateWithoutRewardClaimsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRewardClaimsInput = {
@@ -1043,13 +2284,109 @@ export type UserUncheckedUpdateWithoutRewardClaimsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
   ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
   rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateManyReferredByInput = {
+  id?: string
+  fullName?: string | null
+  email: string
+  passwordHash: string
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  referralCode?: string | null
+  twoFactorEnabled?: boolean
+  totpSecret?: string | null
+  backupCodes?: Prisma.UserCreatebackupCodesInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserUpdateWithoutReferredByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReferredByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  deposits?: Prisma.DepositUncheckedUpdateManyWithoutUserNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  ledgerTransactions?: Prisma.LedgerTransactionUncheckedUpdateManyWithoutUserNestedInput
+  rewardAccruals?: Prisma.RewardAccrualUncheckedUpdateManyWithoutUserNestedInput
+  rewardClaims?: Prisma.RewardClaimUncheckedUpdateManyWithoutUserNestedInput
+  commissionsEarned?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSponsorNestedInput
+  commissionsSourced?: Prisma.ReferralCommissionUncheckedUpdateManyWithoutSourceUserNestedInput
+  whitelistedAddresses?: Prisma.WhitelistedAddressUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutReferredByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backupCodes?: Prisma.UserUpdatebackupCodesInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -1058,21 +2395,31 @@ export type UserUncheckedUpdateWithoutRewardClaimsInput = {
  */
 
 export type UserCountOutputType = {
+  referrals: number
   investments: number
   deposits: number
   withdrawals: number
   ledgerTransactions: number
   rewardAccruals: number
   rewardClaims: number
+  commissionsEarned: number
+  commissionsSourced: number
+  whitelistedAddresses: number
+  auditLogs: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  referrals?: boolean | UserCountOutputTypeCountReferralsArgs
   investments?: boolean | UserCountOutputTypeCountInvestmentsArgs
   deposits?: boolean | UserCountOutputTypeCountDepositsArgs
   withdrawals?: boolean | UserCountOutputTypeCountWithdrawalsArgs
   ledgerTransactions?: boolean | UserCountOutputTypeCountLedgerTransactionsArgs
   rewardAccruals?: boolean | UserCountOutputTypeCountRewardAccrualsArgs
   rewardClaims?: boolean | UserCountOutputTypeCountRewardClaimsArgs
+  commissionsEarned?: boolean | UserCountOutputTypeCountCommissionsEarnedArgs
+  commissionsSourced?: boolean | UserCountOutputTypeCountCommissionsSourcedArgs
+  whitelistedAddresses?: boolean | UserCountOutputTypeCountWhitelistedAddressesArgs
+  auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
 }
 
 /**
@@ -1083,6 +2430,13 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the UserCountOutputType
    */
   select?: Prisma.UserCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReferralsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserWhereInput
 }
 
 /**
@@ -1127,6 +2481,34 @@ export type UserCountOutputTypeCountRewardClaimsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.RewardClaimWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCommissionsEarnedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReferralCommissionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCommissionsSourcedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReferralCommissionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWhitelistedAddressesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WhitelistedAddressWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuditLogWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1136,14 +2518,25 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   role?: boolean
   status?: boolean
   emailVerifiedAt?: boolean
+  referralCode?: boolean
+  referredById?: boolean
+  twoFactorEnabled?: boolean
+  totpSecret?: boolean
+  backupCodes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
+  referrals?: boolean | Prisma.User$referralsArgs<ExtArgs>
   investments?: boolean | Prisma.User$investmentsArgs<ExtArgs>
   deposits?: boolean | Prisma.User$depositsArgs<ExtArgs>
   withdrawals?: boolean | Prisma.User$withdrawalsArgs<ExtArgs>
   ledgerTransactions?: boolean | Prisma.User$ledgerTransactionsArgs<ExtArgs>
   rewardAccruals?: boolean | Prisma.User$rewardAccrualsArgs<ExtArgs>
   rewardClaims?: boolean | Prisma.User$rewardClaimsArgs<ExtArgs>
+  commissionsEarned?: boolean | Prisma.User$commissionsEarnedArgs<ExtArgs>
+  commissionsSourced?: boolean | Prisma.User$commissionsSourcedArgs<ExtArgs>
+  whitelistedAddresses?: boolean | Prisma.User$whitelistedAddressesArgs<ExtArgs>
+  auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1155,8 +2548,14 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   status?: boolean
   emailVerifiedAt?: boolean
+  referralCode?: boolean
+  referredById?: boolean
+  twoFactorEnabled?: boolean
+  totpSecret?: boolean
+  backupCodes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1167,8 +2566,14 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   status?: boolean
   emailVerifiedAt?: boolean
+  referralCode?: boolean
+  referredById?: boolean
+  twoFactorEnabled?: boolean
+  totpSecret?: boolean
+  backupCodes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -1179,32 +2584,53 @@ export type UserSelectScalar = {
   role?: boolean
   status?: boolean
   emailVerifiedAt?: boolean
+  referralCode?: boolean
+  referredById?: boolean
+  twoFactorEnabled?: boolean
+  totpSecret?: boolean
+  backupCodes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "email" | "passwordHash" | "role" | "status" | "emailVerifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "email" | "passwordHash" | "role" | "status" | "emailVerifiedAt" | "referralCode" | "referredById" | "twoFactorEnabled" | "totpSecret" | "backupCodes" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
+  referrals?: boolean | Prisma.User$referralsArgs<ExtArgs>
   investments?: boolean | Prisma.User$investmentsArgs<ExtArgs>
   deposits?: boolean | Prisma.User$depositsArgs<ExtArgs>
   withdrawals?: boolean | Prisma.User$withdrawalsArgs<ExtArgs>
   ledgerTransactions?: boolean | Prisma.User$ledgerTransactionsArgs<ExtArgs>
   rewardAccruals?: boolean | Prisma.User$rewardAccrualsArgs<ExtArgs>
   rewardClaims?: boolean | Prisma.User$rewardClaimsArgs<ExtArgs>
+  commissionsEarned?: boolean | Prisma.User$commissionsEarnedArgs<ExtArgs>
+  commissionsSourced?: boolean | Prisma.User$commissionsSourcedArgs<ExtArgs>
+  whitelistedAddresses?: boolean | Prisma.User$whitelistedAddressesArgs<ExtArgs>
+  auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
+}
+export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
+}
 
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
   objects: {
+    referredBy: Prisma.$UserPayload<ExtArgs> | null
+    referrals: Prisma.$UserPayload<ExtArgs>[]
     investments: Prisma.$InvestmentPayload<ExtArgs>[]
     deposits: Prisma.$DepositPayload<ExtArgs>[]
     withdrawals: Prisma.$WithdrawalPayload<ExtArgs>[]
     ledgerTransactions: Prisma.$LedgerTransactionPayload<ExtArgs>[]
     rewardAccruals: Prisma.$RewardAccrualPayload<ExtArgs>[]
     rewardClaims: Prisma.$RewardClaimPayload<ExtArgs>[]
+    commissionsEarned: Prisma.$ReferralCommissionPayload<ExtArgs>[]
+    commissionsSourced: Prisma.$ReferralCommissionPayload<ExtArgs>[]
+    whitelistedAddresses: Prisma.$WhitelistedAddressPayload<ExtArgs>[]
+    auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1214,6 +2640,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     role: $Enums.UserRole
     status: $Enums.UserStatus
     emailVerifiedAt: Date | null
+    referralCode: string | null
+    referredById: string | null
+    twoFactorEnabled: boolean
+    totpSecret: string | null
+    backupCodes: string[]
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["user"]>
@@ -1610,12 +3041,18 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  referredBy<T extends Prisma.User$referredByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$referredByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  referrals<T extends Prisma.User$referralsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$referralsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   investments<T extends Prisma.User$investmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$investmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   deposits<T extends Prisma.User$depositsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$depositsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepositPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   withdrawals<T extends Prisma.User$withdrawalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$withdrawalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WithdrawalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ledgerTransactions<T extends Prisma.User$ledgerTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ledgerTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LedgerTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   rewardAccruals<T extends Prisma.User$rewardAccrualsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rewardAccrualsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RewardAccrualPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   rewardClaims<T extends Prisma.User$rewardClaimsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rewardClaimsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RewardClaimPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  commissionsEarned<T extends Prisma.User$commissionsEarnedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commissionsEarnedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReferralCommissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  commissionsSourced<T extends Prisma.User$commissionsSourcedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commissionsSourcedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReferralCommissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  whitelistedAddresses<T extends Prisma.User$whitelistedAddressesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$whitelistedAddressesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WhitelistedAddressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1652,6 +3089,11 @@ export interface UserFieldRefs {
   readonly role: Prisma.FieldRef<"User", 'UserRole'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
   readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly referralCode: Prisma.FieldRef<"User", 'String'>
+  readonly referredById: Prisma.FieldRef<"User", 'String'>
+  readonly twoFactorEnabled: Prisma.FieldRef<"User", 'Boolean'>
+  readonly totpSecret: Prisma.FieldRef<"User", 'String'>
+  readonly backupCodes: Prisma.FieldRef<"User", 'String[]'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
 }
@@ -1908,6 +3350,10 @@ export type UserCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    */
   data: Prisma.UserCreateManyInput | Prisma.UserCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1978,6 +3424,10 @@ export type UserUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many Users to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -2044,6 +3494,49 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Users to delete.
    */
   limit?: number
+}
+
+/**
+ * User.referredBy
+ */
+export type User$referredByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * User.referrals
+ */
+export type User$referralsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+  orderBy?: Prisma.UserOrderByWithRelationInput | Prisma.UserOrderByWithRelationInput[]
+  cursor?: Prisma.UserWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 
 /**
@@ -2188,6 +3681,102 @@ export type User$rewardClaimsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.RewardClaimScalarFieldEnum | Prisma.RewardClaimScalarFieldEnum[]
+}
+
+/**
+ * User.commissionsEarned
+ */
+export type User$commissionsEarnedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReferralCommission
+   */
+  select?: Prisma.ReferralCommissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReferralCommission
+   */
+  omit?: Prisma.ReferralCommissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReferralCommissionInclude<ExtArgs> | null
+  where?: Prisma.ReferralCommissionWhereInput
+  orderBy?: Prisma.ReferralCommissionOrderByWithRelationInput | Prisma.ReferralCommissionOrderByWithRelationInput[]
+  cursor?: Prisma.ReferralCommissionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReferralCommissionScalarFieldEnum | Prisma.ReferralCommissionScalarFieldEnum[]
+}
+
+/**
+ * User.commissionsSourced
+ */
+export type User$commissionsSourcedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReferralCommission
+   */
+  select?: Prisma.ReferralCommissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReferralCommission
+   */
+  omit?: Prisma.ReferralCommissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReferralCommissionInclude<ExtArgs> | null
+  where?: Prisma.ReferralCommissionWhereInput
+  orderBy?: Prisma.ReferralCommissionOrderByWithRelationInput | Prisma.ReferralCommissionOrderByWithRelationInput[]
+  cursor?: Prisma.ReferralCommissionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReferralCommissionScalarFieldEnum | Prisma.ReferralCommissionScalarFieldEnum[]
+}
+
+/**
+ * User.whitelistedAddresses
+ */
+export type User$whitelistedAddressesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WhitelistedAddress
+   */
+  select?: Prisma.WhitelistedAddressSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WhitelistedAddress
+   */
+  omit?: Prisma.WhitelistedAddressOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WhitelistedAddressInclude<ExtArgs> | null
+  where?: Prisma.WhitelistedAddressWhereInput
+  orderBy?: Prisma.WhitelistedAddressOrderByWithRelationInput | Prisma.WhitelistedAddressOrderByWithRelationInput[]
+  cursor?: Prisma.WhitelistedAddressWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WhitelistedAddressScalarFieldEnum | Prisma.WhitelistedAddressScalarFieldEnum[]
+}
+
+/**
+ * User.auditLogs
+ */
+export type User$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuditLog
+   */
+  select?: Prisma.AuditLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuditLog
+   */
+  omit?: Prisma.AuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
+  where?: Prisma.AuditLogWhereInput
+  orderBy?: Prisma.AuditLogOrderByWithRelationInput | Prisma.AuditLogOrderByWithRelationInput[]
+  cursor?: Prisma.AuditLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[]
 }
 
 /**

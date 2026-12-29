@@ -23,6 +23,21 @@ export * from './enums';
  */
 export type User = Prisma.UserModel
 /**
+ * Model ReferralCommission
+ * 
+ */
+export type ReferralCommission = Prisma.ReferralCommissionModel
+/**
+ * Model WhitelistedAddress
+ * 
+ */
+export type WhitelistedAddress = Prisma.WhitelistedAddressModel
+/**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel
+/**
  * Model InvestmentPlan
  * 
  */

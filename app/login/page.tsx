@@ -1,88 +1,130 @@
-﻿"use client";
+"use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
+import { ThemeSwitcher } from "@/src/components/ThemeSwitcher";
+import { LanguageSwitcher } from "@/src/components/LanguageSwitcher";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { lang } = useLanguage();
+  const es = lang === "es";
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setMessage("");
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
     setLoading(true);
-
     try {
-      const response = await fetch("/api/auth/login", {
+      const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Unable to sign in.");
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || (es ? "Correo o contraseña inválidos." : "Invalid email or password."));
+        return;
       }
-
-      setMessage("Login successful. Redirecting...");
       router.push("/dashboard");
       router.refresh();
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to sign in.");
+    } catch {
+      setError(es ? "Error de red. Intenta de nuevo." : "Network error. Please try again.");
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   return (
-    <main className="auth-container">
-      <section className="auth-card">
-        <h1>Welcome Back</h1>
-        <p>Sign in to access your Helion Vault account.</p>
+    <div className="min-h-screen flex flex-col text-slate-100">
+      <header className="h-14 border-b border-[#1C2632] bg-[#05070A]/90 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-2">
+        <Link href="/" className="inline-flex items-center gap-2 font-mono text-xs text-slate-400 hover:text-slate-100">
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>helion<span className="text-[#00E599]">.vault</span></span>
+        </Link>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <ThemeSwitcher compact />
+        </div>
+      </header>
 
-        <form onSubmit={handleSubmit}>
-          <div className="auth-field">
-            <label htmlFor="email">Email Address</label>
-            <input
-              id="email"
-              type="email"
-              placeholder="Enter your email address"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              autoComplete="email"
-            />
+      <main className="flex-1 flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-lg border border-[#1C2632] bg-[#0B0F15] p-6 sm:p-8 space-y-6 terminal-frame-glow">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#00E599]">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>auth.session_signin</span>
+            </div>
+            <h1 className="text-2xl font-semibold text-slate-50">
+              {es ? "Bienvenido de nuevo" : "Welcome back"}
+            </h1>
+            <p className="text-xs text-slate-400">
+              {es
+                ? "Inicia sesión con tu cuenta de inversionista o administrador."
+                : "Sign in with your Helion Vault investor or admin credentials."}
+            </p>
           </div>
 
-          <div className="auth-field">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              autoComplete="current-password"
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="block font-mono text-[11px] text-slate-400">
+                {es ? "Correo electrónico" : "Email address"}
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@domain.com"
+                className="w-full rounded-md border border-[#1C2632] bg-[#05070A] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:border-[#00E599] outline-none"
+              />
+            </div>
 
-          <button type="submit" className="auth-button" disabled={loading}>
-            {loading ? "Signing in..." : "Log in"}
-          </button>
+            <div className="space-y-1.5">
+              <label className="block font-mono text-[11px] text-slate-400">
+                {es ? "Contraseña" : "Password"}
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                className="w-full rounded-md border border-[#1C2632] bg-[#05070A] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:border-[#00E599] outline-none"
+              />
+            </div>
 
-          {message && <p role="alert">{message}</p>}
-        </form>
+            {error && (
+              <div className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300 font-mono">
+                {error}
+              </div>
+            )}
 
-        <p>
-          New to Helion Vault? <Link href="/register">Create an account</Link>
-        </p>
-      </section>
-    </main>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#00E599] text-[#05070A] hover:bg-[#33ECB0] disabled:opacity-60 py-2.5 font-mono text-xs font-semibold transition-colors"
+            >
+              {loading ? (es ? "Ingresando..." : "Signing in...") : (es ? "Iniciar sesión" : "Sign in")}
+              {!loading && <ArrowRight className="w-3.5 h-3.5" />}
+            </button>
+          </form>
+
+          <p className="text-center text-xs text-slate-400 font-mono">
+            {es ? "¿Nuevo en Helion Vault?" : "New to Helion Vault?"}{" "}
+            <Link href="/register" className="text-[#00E599] hover:underline">
+              {es ? "Crear cuenta" : "Create account"}
+            </Link>
+          </p>
+        </div>
+      </main>
+    </div>
   );
 }

@@ -398,6 +398,9 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
+  ReferralCommission: 'ReferralCommission',
+  WhitelistedAddress: 'WhitelistedAddress',
+  AuditLog: 'AuditLog',
   InvestmentPlan: 'InvestmentPlan',
   Investment: 'Investment',
   Deposit: 'Deposit',
@@ -423,7 +426,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "investmentPlan" | "investment" | "deposit" | "withdrawal" | "ledgerTransaction" | "ledgerEntry" | "realizedReturn" | "rewardAccrual" | "rewardClaim" | "strategySnapshot"
+    modelProps: "user" | "referralCommission" | "whitelistedAddress" | "auditLog" | "investmentPlan" | "investment" | "deposit" | "withdrawal" | "ledgerTransaction" | "ledgerEntry" | "realizedReturn" | "rewardAccrual" | "rewardClaim" | "strategySnapshot"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -498,6 +501,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    ReferralCommission: {
+      payload: Prisma.$ReferralCommissionPayload<ExtArgs>
+      fields: Prisma.ReferralCommissionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReferralCommissionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralCommissionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReferralCommissionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralCommissionPayload>
+        }
+        findFirst: {
+          args: Prisma.ReferralCommissionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralCommissionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReferralCommissionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralCommissionPayload>
+        }
+        findMany: {
+          args: Prisma.ReferralCommissionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralCommissionPayload>[]
+        }
+        create: {
+          args: Prisma.ReferralCommissionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralCommissionPayload>
+        }
+        createMany: {
+          args: Prisma.ReferralCommissionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReferralCommissionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralCommissionPayload>[]
+        }
+        delete: {
+          args: Prisma.ReferralCommissionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralCommissionPayload>
+        }
+        update: {
+          args: Prisma.ReferralCommissionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralCommissionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReferralCommissionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReferralCommissionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReferralCommissionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralCommissionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReferralCommissionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralCommissionPayload>
+        }
+        aggregate: {
+          args: Prisma.ReferralCommissionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReferralCommission>
+        }
+        groupBy: {
+          args: Prisma.ReferralCommissionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReferralCommissionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReferralCommissionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReferralCommissionCountAggregateOutputType> | number
+        }
+      }
+    }
+    WhitelistedAddress: {
+      payload: Prisma.$WhitelistedAddressPayload<ExtArgs>
+      fields: Prisma.WhitelistedAddressFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WhitelistedAddressFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhitelistedAddressPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WhitelistedAddressFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhitelistedAddressPayload>
+        }
+        findFirst: {
+          args: Prisma.WhitelistedAddressFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhitelistedAddressPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WhitelistedAddressFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhitelistedAddressPayload>
+        }
+        findMany: {
+          args: Prisma.WhitelistedAddressFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhitelistedAddressPayload>[]
+        }
+        create: {
+          args: Prisma.WhitelistedAddressCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhitelistedAddressPayload>
+        }
+        createMany: {
+          args: Prisma.WhitelistedAddressCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WhitelistedAddressCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhitelistedAddressPayload>[]
+        }
+        delete: {
+          args: Prisma.WhitelistedAddressDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhitelistedAddressPayload>
+        }
+        update: {
+          args: Prisma.WhitelistedAddressUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhitelistedAddressPayload>
+        }
+        deleteMany: {
+          args: Prisma.WhitelistedAddressDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WhitelistedAddressUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WhitelistedAddressUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhitelistedAddressPayload>[]
+        }
+        upsert: {
+          args: Prisma.WhitelistedAddressUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhitelistedAddressPayload>
+        }
+        aggregate: {
+          args: Prisma.WhitelistedAddressAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWhitelistedAddress>
+        }
+        groupBy: {
+          args: Prisma.WhitelistedAddressGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WhitelistedAddressGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WhitelistedAddressCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WhitelistedAddressCountAggregateOutputType> | number
+        }
+      }
+    }
+    AuditLog: {
+      payload: Prisma.$AuditLogPayload<ExtArgs>
+      fields: Prisma.AuditLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuditLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuditLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        findFirst: {
+          args: Prisma.AuditLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuditLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        findMany: {
+          args: Prisma.AuditLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>[]
+        }
+        create: {
+          args: Prisma.AuditLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        createMany: {
+          args: Prisma.AuditLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuditLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>[]
+        }
+        delete: {
+          args: Prisma.AuditLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        update: {
+          args: Prisma.AuditLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.AuditLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuditLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuditLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.AuditLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        aggregate: {
+          args: Prisma.AuditLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuditLog>
+        }
+        groupBy: {
+          args: Prisma.AuditLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuditLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuditLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuditLogCountAggregateOutputType> | number
         }
       }
     }
@@ -1288,11 +1513,57 @@ export const UserScalarFieldEnum = {
   role: 'role',
   status: 'status',
   emailVerifiedAt: 'emailVerifiedAt',
+  referralCode: 'referralCode',
+  referredById: 'referredById',
+  twoFactorEnabled: 'twoFactorEnabled',
+  totpSecret: 'totpSecret',
+  backupCodes: 'backupCodes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const ReferralCommissionScalarFieldEnum = {
+  id: 'id',
+  sponsorId: 'sponsorId',
+  sourceUserId: 'sourceUserId',
+  tier: 'tier',
+  sourceType: 'sourceType',
+  baseAmount: 'baseAmount',
+  commissionAmount: 'commissionAmount',
+  rate: 'rate',
+  reference: 'reference',
+  idempotencyKey: 'idempotencyKey',
+  createdAt: 'createdAt'
+} as const
+
+export type ReferralCommissionScalarFieldEnum = (typeof ReferralCommissionScalarFieldEnum)[keyof typeof ReferralCommissionScalarFieldEnum]
+
+
+export const WhitelistedAddressScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  label: 'label',
+  network: 'network',
+  address: 'address',
+  createdAt: 'createdAt'
+} as const
+
+export type WhitelistedAddressScalarFieldEnum = (typeof WhitelistedAddressScalarFieldEnum)[keyof typeof WhitelistedAddressScalarFieldEnum]
+
+
+export const AuditLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  category: 'category',
+  event: 'event',
+  detail: 'detail',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
 export const InvestmentPlanScalarFieldEnum = {
@@ -1538,6 +1809,13 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -1548,13 +1826,6 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -1835,6 +2106,9 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
+  referralCommission?: Prisma.ReferralCommissionOmit
+  whitelistedAddress?: Prisma.WhitelistedAddressOmit
+  auditLog?: Prisma.AuditLogOmit
   investmentPlan?: Prisma.InvestmentPlanOmit
   investment?: Prisma.InvestmentOmit
   deposit?: Prisma.DepositOmit

@@ -71,22 +71,79 @@ enum RewardStatus {
 }
 
 model User {
-  id              String     @id @default(uuid())
-  fullName        String?
-  email           String     @unique
-  passwordHash    String
-  role            UserRole   @default(INVESTOR)
-  status          UserStatus @default(PENDING)
-  emailVerifiedAt DateTime?
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  id               String     @id @default(uuid())
+  fullName         String?
+  email            String     @unique
+  passwordHash     String
+  role             UserRole   @default(INVESTOR)
+  status           UserStatus @default(PENDING)
+  emailVerifiedAt  DateTime?
+  referralCode     String?    @unique
+  referredById     String?
+  twoFactorEnabled Boolean    @default(false)
+  totpSecret       String?
+  backupCodes      String[]   @default([])
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
-  investments        Investment[]
-  deposits           Deposit[]
-  withdrawals        Withdrawal[]
-  ledgerTransactions LedgerTransaction[]
-  rewardAccruals     RewardAccrual[]
-  rewardClaims       RewardClaim[]
+  referredBy          User?                @relation("UserReferrals", fields: [referredById], references: [id])
+  referrals           User[]               @relation("UserReferrals")
+  investments         Investment[]
+  deposits            Deposit[]
+  withdrawals         Withdrawal[]
+  ledgerTransactions  LedgerTransaction[]
+  rewardAccruals      RewardAccrual[]
+  rewardClaims        RewardClaim[]
+  commissionsEarned   ReferralCommission[] @relation("SponsorCommissions")
+  commissionsSourced  ReferralCommission[] @relation("SourceUserCommissions")
+  whitelistedAddresses WhitelistedAddress[]
+  auditLogs           AuditLog[]
+}
+
+model ReferralCommission {
+  id               String   @id @default(uuid())
+  sponsorId        String
+  sourceUserId     String
+  tier             Int
+  sourceType       String
+  baseAmount       Decimal  @db.Decimal(36, 18)
+  commissionAmount Decimal  @db.Decimal(36, 18)
+  rate             Decimal  @db.Decimal(10, 6)
+  reference        String
+  idempotencyKey   String   @unique
+  createdAt        DateTime @default(now())
+
+  sponsor    User @relation("SponsorCommissions", fields: [sponsorId], references: [id])
+  sourceUser User @relation("SourceUserCommissions", fields: [sourceUserId], references: [id])
+
+  @@index([sponsorId, createdAt])
+  @@index([sourceUserId])
+}
+
+model WhitelistedAddress {
+  id        String   @id @default(uuid())
+  userId    String
+  label     String
+  network   String
+  address   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  category  String
+  event     String
+  detail    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
 }
 
 model InvestmentPlan {
@@ -119,7 +176,7 @@ model Investment {
   plan            InvestmentPlan   @relation(fields: [planId], references: [id])
   rewardAccruals  RewardAccrual[]
   realizedReturns RealizedReturn[]
-  withdrawals Withdrawal[]
+  withdrawals     Withdrawal[]
 
   @@index([userId, status])
   @@index([unlockAt])
@@ -162,8 +219,7 @@ model Withdrawal {
   transactionHash String?          @unique
   updatedAt       DateTime         @updatedAt
 
-  user User @relation(fields: [userId], references: [id])
-
+  user       User        @relation(fields: [userId], references: [id])
   investment Investment? @relation(fields: [investmentId], references: [id])
 
   @@index([userId, status])
